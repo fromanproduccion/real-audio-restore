@@ -59,3 +59,20 @@ def test_model_manager_lists_all_phases(tmp_path: Path) -> None:
     assert any(m.model_id == "sonicmaster" and m.phase == 2 for m in all_models)
     assert any(m.model_id == "ace-step-1.5" and m.phase == 3 for m in all_models)
     assert mgr.is_installed("ace-step-1.5") is False
+
+
+def test_frozen_pipeline_uses_run_worker_flag(monkeypatch) -> None:
+    import sys
+
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    orchestrator = PipelineOrchestrator()
+    cmd = orchestrator.build_separate_command(
+        input_wav="in.wav",
+        output_dir="out",
+        device="cuda",
+        dereverb=True,
+        mode="auto",
+    )
+    assert cmd[1:3] == ["--run-worker", "separate_worker"]
+    assert "-m" not in cmd
+

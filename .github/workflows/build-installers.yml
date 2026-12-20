@@ -1,0 +1,134 @@
+name: Build & Release Real Audio Restore (macOS + Windows)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" pyinstaller
+
+      - name: Run tests
+        run: python -m pytest -v
+
+      - name: Smoke test GUI startup (offscreen)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -c "from PySide6.QtWidgets import QApplication; from real_audio_restore.ui.main_window import MainWindow; app = QApplication([]); w = MainWindow(); w.close(); print('SMOKE_TEST_OK')"
+
+      - name: Build macOS .app, .pkg & .dmg (${{ matrix.arch }})
+        env:
+          APP_VERSION: "0.1.0"
+        run: |
+          chmod +x packaging/macos/*.sh packaging/macos/postinstall
+          ./packaging/macos/build_macos.sh
+
+      - name: Upload macOS installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-audio-restore-macos-${{ matrix.arch }}
+          path: |
+            dist/RealAudioRestore-macOS-${{ matrix.arch }}.pkg
+            dist/RealAudioRestore-macOS-${{ matrix.arch }}.dmg
+
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" pyinstaller
+
+      - name: Run tests
+        run: python -m pytest -v
+
+      - name: Smoke test GUI startup (offscreen)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -c "from PySide6.QtWidgets import QApplication; from real_audio_restore.ui.main_window import MainWindow; app = QApplication([]); w = MainWindow(); w.close(); print('SMOKE_TEST_OK')"
+
+      - name: Build Real Audio Restore.exe
+        run: |
+          pyinstaller --noconfirm --clean --windowed ^
+            --name "Real Audio Restore" ^
+            --hidden-import "real_audio_restore.workers.separate_worker" ^
+            --hidden-import "real_audio_restore.workers.protocol" ^
+            --collect-submodules "real_audio_restore" ^
+            real_audio_restore\main.py
+        shell: cmd
+
+      - name: Package portable ZIP
+        run: |
+          Compress-Archive -Path "dist\Real Audio Restore\*" -DestinationPath "dist\RealAudioRestore-Windows-Portable.zip" -Force
+
+      - name: Build Windows Installer (RealAudioRestore-Setup.exe)
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "packaging\real_audio_restore.iss"
+
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-audio-restore-windows
+          path: |
+            dist/RealAudioRestore-Setup.exe
+            dist/RealAudioRestore-Windows-Portable.zip
+
+  publish-release:
+    needs: [build-macos, build-windows]
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release_assets
+          merge-multiple: true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v0.1.0' }}
+          name: "Real Audio Restore ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v0.1.0' }} (Fase 1 · Instaladores)"
+          generate_release_notes: true
+          files: release_assets/*

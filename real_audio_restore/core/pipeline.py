@@ -32,19 +32,23 @@ class PipelineOrchestrator:
         dereverb: bool = True,
         mode: str = "auto",
     ) -> list[str]:
-        cmd = [
-            sys.executable,
-            "-m",
-            "real_audio_restore.workers.separate_worker",
-            "--input",
-            str(input_wav),
-            "--output-dir",
-            str(output_dir),
-            "--device",
-            device,
-            "--mode",
-            mode,
-        ]
+        if getattr(sys, "frozen", False):
+            cmd = [sys.executable, "--run-worker", "separate_worker"]
+        else:
+            cmd = [sys.executable, "-m", "real_audio_restore.workers.separate_worker"]
+
+        cmd.extend(
+            [
+                "--input",
+                str(input_wav),
+                "--output-dir",
+                str(output_dir),
+                "--device",
+                device,
+                "--mode",
+                mode,
+            ]
+        )
         if dereverb:
             cmd.append("--dereverb")
         return cmd

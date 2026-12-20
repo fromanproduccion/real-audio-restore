@@ -15,6 +15,27 @@ Aplicación de escritorio **local** para **macOS (Apple Silicon)** y **Windows (
 
 ---
 
+## 📦 Instaladores de fácil uso (macOS y Windows)
+
+Los instaladores se compilan automáticamente con **GitHub Actions** (`.github/workflows/build-installers.yml`) y se publican en la sección **Releases** del repositorio (sin necesidad de instalar Python):
+
+* **macOS Apple Silicon (M1/M2/M3/M4):**
+  * `RealAudioRestore-macOS-arm64.pkg` (instalador nativo con doble clic)
+  * `RealAudioRestore-macOS-arm64.dmg` (arrastrar a `Applications`)
+* **macOS Intel:**
+  * `RealAudioRestore-macOS-x86_64.pkg`
+  * `RealAudioRestore-macOS-x86_64.dmg`
+* **Windows 10/11:**
+  * `RealAudioRestore-Setup.exe` (asistente en español, no requiere permisos de administrador)
+  * `RealAudioRestore-Windows-Portable.zip` (descomprimir y abrir)
+
+> **Nota para macOS:** si usás el `.dmg` y Gatekeeper muestra aviso de desarrollador no verificado la primera vez, hacé clic derecho en `Real Audio Restore.app` → **Abrir**, o ejecutá en Terminal:
+> ```bash
+> xattr -cr "/Applications/Real Audio Restore.app"
+> ```
+
+---
+
 ## Instalación local (desarrollo)
 
 ```bash

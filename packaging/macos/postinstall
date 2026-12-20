@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Quitar atributo de cuarentena para apps sin notarizar de Apple
+if [ -d "/Applications/Real Audio Restore.app" ]; then
+    xattr -dr com.apple.quarantine "/Applications/Real Audio Restore.app" 2>/dev/null || true
+fi
+
+exit 0
