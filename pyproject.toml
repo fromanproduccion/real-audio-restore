@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "real-audio-restore"
+version = "0.1.0"
+description = "Aplicación de escritorio local (macOS Apple Silicon & Windows NVIDIA) para restauración generativa de audio en vivo con opción ACE-Step 1.5 manteniendo lo real."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "PySide6>=6.6.0",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+media = [
+    "av>=12.0.0",
+    "soundfile>=0.12.1",
+]
+separation = [
+    "audio-separator>=0.20.0",
+]
+restore = [
+    "torch>=2.2.0",
+    "torchaudio>=2.2.0",
+]
+lyrics = [
+    "faster-whisper>=1.0.3",
+]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+real-audio-restore = "real_audio_restore.main:main"
+
+[tool.setuptools.packages.find]
+include = ["real_audio_restore*"]
