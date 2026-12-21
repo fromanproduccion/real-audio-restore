@@ -29,12 +29,16 @@ restore = [
 lyrics = [
     "faster-whisper>=1.0.3",
 ]
+web = [
+    "gradio>=4.44.0",
+]
 dev = [
     "pytest>=8.0.0",
 ]
 
 [project.scripts]
 real-audio-restore = "real_audio_restore.main:main"
+real-audio-restore-web = "real_audio_restore.web_app:main"
 
 [tool.setuptools.packages.find]
 include = ["real_audio_restore*"]

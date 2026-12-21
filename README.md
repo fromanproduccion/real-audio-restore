@@ -15,6 +15,17 @@ Aplicación de escritorio **local** para **macOS (Apple Silicon)** y **Windows (
 
 ---
 
+## ☁️ Probar online (Google Colab con GPU NVIDIA)
+
+Si querés probar la app desde el navegador usando una GPU en la nube (sin depender de tu Mac o PC), abrí el notebook oficial con **Gradio**:
+
+[![Abrir en Google Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fromanproduccion/real-audio-restore/blob/main/notebooks/Real_Audio_Restore_Colab.ipynb)
+
+* Incluye instalación opcional de **BS-RoFormer GPU** (`audio-separator[gpu]`), diagnóstico automático, mezcla de stems y enlace público temporal (`--share`).
+* También podés correr la versión web localmente: `pip install -e ".[web]"` y luego `real-audio-restore-web`.
+
+---
+
 ## 📦 Instaladores de fácil uso (macOS y Windows)
 
 Los instaladores se compilan automáticamente con **GitHub Actions** (`.github/workflows/build-installers.yml`) y se publican en la sección **Releases** del repositorio (sin necesidad de instalar Python):
